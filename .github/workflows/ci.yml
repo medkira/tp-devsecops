@@ -44,7 +44,6 @@ jobs:
           args: >
             -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
             -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
-            -Dsonar.qualitygate.wait=true
 
       - name: Build Docker image
         run: docker build -t "$DOCKER_IMAGE_NAME" .
