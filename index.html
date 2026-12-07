@@ -1,37 +1,288 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My DevSecOps Project</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
-            text-align: center;
-            padding: 100px 20px;
-        }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daylist</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #182b23;
+      background: #edf1ea;
+      --muted: #526259;
+      --line: #dce4da;
+      --accent: #245e46;
+    }
 
-        .container {
-            background: white;
-            padding: 40px;
-            border-radius: 12px;
-            max-width: 600px;
-            margin: auto;
-        }
+    * { box-sizing: border-box; }
 
-        h1 {
-            color: #2563eb;
-        }
-    </style>
+    body {
+      margin: 0;
+      padding: clamp(1rem, 6vw, 4rem) 1rem;
+    }
+
+    main {
+      max-width: 42rem;
+      margin-inline: auto;
+      padding: clamp(1.25rem, 5vw, 3rem);
+      background: #fcfdf9;
+      border: 1px solid var(--line);
+      border-radius: 1.5rem;
+      box-shadow: 0 1rem 3rem #223d2710;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding-bottom: 2rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 9vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: -0.075em;
+    }
+
+    header p {
+      margin: 0.75rem 0 0;
+      color: var(--muted);
+    }
+
+    time {
+      padding: 0.45rem 0.7rem;
+      border-radius: 2rem;
+      background: #e8efe6;
+      color: var(--accent);
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    label[for="new-task"] {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 650;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    input, button { font: inherit; }
+
+    #new-task {
+      min-width: 0;
+      flex: 1;
+      padding: 0.75rem;
+      border: 1px solid #aebcaf;
+      border-radius: 0.65rem;
+      background: white;
+      color: inherit;
+    }
+
+    button {
+      padding: 0.65rem 0.9rem;
+      border: 0;
+      border-radius: 0.65rem;
+      cursor: pointer;
+    }
+
+    button[type="submit"] {
+      background: var(--accent);
+      color: white;
+      font-weight: 650;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .list-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-top: 2rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h2 { margin: 0; font-size: 1rem; }
+    #count, #empty, #storage-status { color: var(--muted); font-size: 0.875rem; }
+    #tasks { margin: 0; padding: 0; list-style: none; }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    li label {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+      padding-block: 0.8rem;
+      cursor: pointer;
+    }
+
+    li span { overflow-wrap: anywhere; }
+
+    input[type="checkbox"] {
+      flex: none;
+      width: 1.1rem;
+      height: 1.1rem;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    input:checked + span { color: var(--muted); text-decoration: line-through; }
+
+    .remove {
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .remove:hover { background: #e8efe6; color: #182b23; }
+    #empty { margin-bottom: 0; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Hello from DevSecOps!</h1>
-        <p>My first Dockerized HTML application.</p>
-        <p>Built with HTML, Docker and Nginx.</p>
-     //hhdhdhheideozdokezl,f
-    </div>
+  <main>
+    <header>
+      <div>
+        <h1>Daylist</h1>
+        <p>A short list for what you want to get done.</p>
+      </div>
+      <time id="today"></time>
+    </header>
+
+    <form id="task-form">
+      <label for="new-task">New task</label>
+      <div class="input-row">
+        <input id="new-task" placeholder="e.g. Review the CI workflow" maxlength="120" required>
+        <button type="submit">Add task</button>
+      </div>
+    </form>
+
+    <section aria-labelledby="list-title">
+      <div class="list-header">
+        <h2 id="list-title">Your tasks</h2>
+        <span id="count" role="status"></span>
+      </div>
+      <ul id="tasks" role="list"></ul>
+      <p id="empty">Add a task to get started.</p>
+      <p id="storage-status" role="status" hidden>Browser storage is unavailable. Tasks are saved for this visit only.</p>
+    </section>
+  </main>
+
+  <template id="task-row">
+    <li>
+      <label><input type="checkbox"><span></span></label>
+      <button class="remove" type="button">Remove</button>
+    </li>
+  </template>
+
+  <script>
+    const form = document.querySelector("#task-form");
+    const input = document.querySelector("#new-task");
+    const list = document.querySelector("#tasks");
+    const template = document.querySelector("#task-row");
+    const count = document.querySelector("#count");
+    const empty = document.querySelector("#empty");
+    const storageStatus = document.querySelector("#storage-status");
+    const storageKey = "daylist.tasks";
+    const date = new Date();
+    const today = document.querySelector("#today");
+
+    today.dateTime = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+      .map(value => String(value).padStart(2, "0")).join("-");
+    today.textContent = new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+    }).format(date);
+
+    let tasks = [];
+    try {
+      const savedTasks = JSON.parse(localStorage.getItem(storageKey));
+      if (Array.isArray(savedTasks)) {
+        tasks = savedTasks.filter(task =>
+          typeof task?.text === "string" && typeof task.done === "boolean"
+        );
+      }
+    } catch {
+      storageStatus.hidden = false;
+    }
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(tasks));
+        storageStatus.hidden = true;
+      } catch {
+        storageStatus.hidden = false;
+      }
+    }
+
+    function updateCount() {
+      const remaining = tasks.filter(task => !task.done).length;
+      count.textContent = tasks.length ? `${remaining} of ${tasks.length} remaining` : "";
+      empty.hidden = tasks.length > 0;
+    }
+
+    function addRow(task) {
+      const row = template.content.firstElementChild.cloneNode(true);
+      const checkbox = row.querySelector("input");
+      const remove = row.querySelector("button");
+
+      row.querySelector("span").textContent = task.text;
+      checkbox.checked = task.done;
+      remove.setAttribute("aria-label", `Remove ${task.text}`);
+
+      checkbox.addEventListener("change", () => {
+        task.done = checkbox.checked;
+        saveTasks();
+        updateCount();
+      });
+
+      remove.addEventListener("click", () => {
+        const nextRow = row.nextElementSibling || row.previousElementSibling;
+        tasks = tasks.filter(item => item !== task);
+        row.remove();
+        saveTasks();
+        updateCount();
+        (nextRow?.querySelector("button") || input).focus();
+      });
+
+      list.append(row);
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (text) {
+        const task = { text, done: false };
+        tasks.push(task);
+        addRow(task);
+        saveTasks();
+        updateCount();
+        form.reset();
+      }
+      input.focus();
+    });
+
+    tasks.forEach(addRow);
+    updateCount();
+  </script>
 </body>
 </html>
